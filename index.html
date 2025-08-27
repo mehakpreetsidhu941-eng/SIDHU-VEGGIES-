@@ -1,0 +1,348 @@
+<!-- Save this as index.html and open in browser -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sidhu Fresh Veggie — Online Store</title>
+  <style>
+    /* Simple responsive styling */
+    :root{
+      --accent:#2b8a3e;
+      --muted:#666;
+      --card-bg:#fff;
+      --bg:#f5f7f6;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#111}
+    header{background:var(--accent);color:#fff;padding:18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .brand .logo{width:48px;height:48px;border-radius:8px;background:#fff3;padding:4px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)}
+    .brand h1{font-size:18px;margin:0}
+    .nav-actions{display:flex;gap:10px;align-items:center}
+    .btn{background:#fff;color:var(--accent);padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.2)}
+    main{max-width:1100px;margin:22px auto;padding:0 16px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .card{background:var(--card-bg);padding:14px;border-radius:12px;box-shadow:0 6px 14px rgba(20,20,20,0.06)}
+    .product img{width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:8px}
+    .product h3{margin:0 0 6px 0;font-size:16px}
+    .muted{color:var(--muted);font-size:13px}
+    .price{font-weight:700;margin-top:8px}
+    footer{max-width:1100px;margin:32px auto;padding:16px;color:var(--muted)}
+    .topbar{display:flex;gap:12px;align-items:center}
+    /* cart modal */
+    .cart-btn{position:relative}
+    .cart-count{position:absolute;top:-6px;right:-6px;background:#ff4d4f;color:#fff;border-radius:50%;padding:4px 7px;font-size:12px}
+    .cart-panel{position:fixed;right:16px;top:80px;width:340px;max-height:75vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,0.15);padding:12px;z-index:60;display:none}
+    .cart-panel.show{display:block}
+    .cart-item{display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:10px 0}
+    .cart-item img{width:60px;height:60px;object-fit:cover;border-radius:6px}
+    .qty{display:flex;gap:6px;align-items:center}
+    .small{font-size:13px;color:var(--muted)}
+    .checkout{width:100%;padding:10px;border-radius:8px;border:none;margin-top:10px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+    .input, textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:8px}
+    @media (max-width:520px){header{flex-direction:column;align-items:flex-start;gap:10px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">SFV</div>
+      <div>
+        <h1>Sidhu Fresh Veggie</h1>
+        <div class="small">Organic • Fresh • Local</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div class="topbar small">Delivery: Bathinda / Gidderbaha (Start radius 50 km)</div>
+      <button class="btn ghost" id="contactBtn">Contact</button>
+      <button class="btn cart-btn" id="cartToggle">
+        Cart <span id="cartCount" class="cart-count" style="display:none">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0">Our Fresh Picks</h2>
+        <div class="muted">Cash on Delivery available • Prices editable below</div>
+      </div>
+
+      <div class="grid" id="products">
+        <!-- Products inserted by JS -->
+      </div>
+    </section>
+
+    <section style="margin-top:22px">
+      <div class="card">
+        <h3 style="margin:0 0 6px 0">About Sidhu Fresh Veggie</h3>
+        <p class="muted" style="margin:0">Local, organic vegetables delivered fresh. Start small, grow big — support local farmers.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="cart-panel" id="cartPanel" aria-hidden="true">
+    <h3 style="margin:0 0 8px 0">Your Cart</h3>
+    <div id="cartItems"></div>
+    <div id="cartEmpty" class="small muted">Cart is empty. Add items to order.</div>
+
+    <div style="margin-top:10px">
+      <div class="small">Total: <span id="cartTotal">₹0.00</span></div>
+      <button class="checkout" id="checkoutBtn">Checkout — Cash on Delivery</button>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn" id="closeCart">Close</button>
+    </div>
+  </div>
+
+  <footer>
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <div>
+        <strong>Contact</strong>
+        <div class="small">Phone: +91 00000 00000 (edit in code)</div>
+        <div class="small">Email: sidhu@example.com</div>
+      </div>
+      <div style="flex:1;min-width:220px">
+        <strong>Send us a message</strong>
+        <form id="contactForm" style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+          <input class="input" id="name" placeholder="Your name" required />
+          <input class="input" id="phone" placeholder="Phone / WhatsApp" required />
+          <textarea class="input" id="message" placeholder="Message" rows="2"></textarea>
+          <button type="submit" class="btn" style="align-self:flex-start">Send</button>
+        </form>
+      </div>
+    </div>
+    <div style="margin-top:12px" class="small muted">© Sidhu Fresh Veggie</div>
+  </footer>
+
+  <script>
+    /* PRODUCTS - customize prices & images */
+    const PRODUCTS = [
+      {id:'palak', name:'Palak (Spinach)', price: 30, unit:'per bunch', img:'https://images.unsplash.com/photo-1617191518157-e1a4a5f0b1b1?auto=format&fit=crop&w=800&q=60'},
+      {id:'haldi', name:'Haldi (Turmeric)', price: 120, unit:'per kg', img:'https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?auto=format&fit=crop&w=800&q=60'},
+      {id:'green-mirch', name:'Green Mirch (Chilli)', price: 90, unit:'per kg', img:'https://images.unsplash.com/photo-1543353071-087092ec3934?auto=format&fit=crop&w=800&q=60'},
+      {id:'lal-mirch', name:'Lal Mirch (Red Chilli)', price: 140, unit:'per kg', img:'https://images.unsplash.com/photo-1604908177014-7b1712b9f7f8?auto=format&fit=crop&w=800&q=60'},
+      {id:'strawberry', name:'Strawberry (Seasonal)', price: 200, unit:'per box', img:'https://images.unsplash.com/photo-1506801310323-534be5e7bb35?auto=format&fit=crop&w=800&q=60'},
+      {id:'jamun', name:'Jamun (Seasonal)', price: 160, unit:'per kg', img:'https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=800&q=60'}
+    ];
+
+    // --- cart helpers ---
+    const CART_KEY = 'sidhu_cart_v1';
+    let cart = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+
+    function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartUI(); }
+
+    function addToCart(productId, qty=1){
+      if(!cart[productId]) cart[productId] = 0;
+      cart[productId] += qty;
+      saveCart();
+      flashCartCount();
+    }
+
+    function removeFromCart(productId){
+      delete cart[productId];
+      saveCart();
+    }
+    function changeQty(productId, newQty){
+      if(newQty <= 0) removeFromCart(productId);
+      else cart[productId] = newQty;
+      saveCart();
+    }
+
+    function cartCount(){
+      return Object.values(cart).reduce((s,v)=>s+v,0);
+    }
+
+    function cartTotal(){
+      let total = 0;
+      for(const pid in cart){
+        const item = PRODUCTS.find(p=>p.id===pid);
+        if(item) total += item.price * cart[pid];
+      }
+      return total;
+    }
+
+    // --- UI render ---
+    function renderProducts(){
+      const container = document.getElementById('products');
+      container.innerHTML = '';
+      PRODUCTS.forEach(p=>{
+        const div = document.createElement('div');
+        div.className = 'card product';
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.name}" loading="lazy">
+          <h3>${p.name}</h3>
+          <div class="small muted">${p.unit}</div>
+          <div class="price">₹${p.price.toFixed(2)}</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+            <input type="number" min="1" value="1" style="width:76px;padding:6px;border-radius:8px;border:1px solid #ddd" id="qty-${p.id}">
+            <button class="btn" data-id="${p.id}">Add to Cart</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      // attach add event
+      document.querySelectorAll('.product .btn').forEach(b=>{
+        b.addEventListener('click', e=>{
+          const id = e.currentTarget.dataset.id;
+          const qtyInput = document.getElementById('qty-'+id);
+          let q = parseInt(qtyInput.value) || 1;
+          if(q < 1) q = 1;
+          addToCart(id, q);
+        });
+      });
+    }
+
+    function updateCartUI(){
+      const panel = document.getElementById('cartPanel');
+      const itemsDiv = document.getElementById('cartItems');
+      itemsDiv.innerHTML = '';
+      const emptyMsg = document.getElementById('cartEmpty');
+      const countEl = document.getElementById('cartCount');
+
+      const keys = Object.keys(cart);
+      if(keys.length === 0){
+        emptyMsg.style.display = 'block';
+      } else {
+        emptyMsg.style.display = 'none';
+        keys.forEach(pid=>{
+          const item = PRODUCTS.find(p=>p.id===pid);
+          const qty = cart[pid];
+          if(!item) return;
+          const el = document.createElement('div');
+          el.className = 'cart-item';
+          el.innerHTML = `
+            <img src="${item.img}" alt="${item.name}">
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><strong>${item.name}</strong><div class="small muted">₹${item.price.toFixed(2)} × ${qty}</div></div>
+                <div class="small">₹${(item.price*qty).toFixed(2)}</div>
+              </div>
+              <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                <button class="btn" data-action="dec" data-id="${pid}">-</button>
+                <div class="small">${qty}</div>
+                <button class="btn" data-action="inc" data-id="${pid}">+</button>
+                <button class="btn" style="background:#ff4d4f;color:#fff;margin-left:auto" data-action="remove" data-id="${pid}">Remove</button>
+              </div>
+            </div>
+          `;
+          itemsDiv.appendChild(el);
+        });
+
+        // attach cart item buttons
+        itemsDiv.querySelectorAll('button[data-action]').forEach(btn=>{
+          btn.addEventListener('click', e=>{
+            const a = e.currentTarget.dataset.action;
+            const id = e.currentTarget.dataset.id;
+            if(a === 'inc') changeQty(id, (cart[id]||0)+1);
+            else if(a === 'dec') changeQty(id, (cart[id]||0)-1);
+            else if(a === 'remove') removeFromCart(id);
+          });
+        });
+      }
+
+      // update total & count
+      document.getElementById('cartTotal').textContent = '₹' + cartTotal().toFixed(2);
+      const cnt = cartCount();
+      if(cnt > 0){
+        countEl.style.display = 'inline-block';
+        countEl.textContent = cnt;
+      } else {
+        countEl.style.display = 'none';
+      }
+    }
+
+    function flashCartCount(){
+      const el = document.getElementById('cartCount');
+      el.style.transform = 'scale(1.2)';
+      setTimeout(()=> el.style.transform = 'scale(1)', 150);
+    }
+
+    // --- checkout simulation ---
+    function checkoutCOD(){
+      if(cartCount() === 0){ alert('Cart empty — add items first.'); return; }
+
+      // ask for minimal details via prompt (simple simulation)
+      const name = prompt('Customer name (for COD):');
+      if(!name) return alert('Name required for order.');
+      const phone = prompt('Phone / WhatsApp number:');
+      if(!phone) return alert('Phone required.');
+      const address = prompt('Delivery address (brief):');
+      if(!address) return alert('Address required.');
+
+      // create simple order object (in real app this goes to server)
+      const order = {
+        id: 'OID' + Date.now(),
+        name, phone, address,
+        items: cart,
+        total: cartTotal(),
+        payment: 'Cash on Delivery',
+        createdAt: new Date().toISOString()
+      };
+
+      // store last order (simulate)
+      localStorage.setItem('sidhu_last_order', JSON.stringify(order));
+      // clear cart
+      cart = {};
+      saveCart();
+      updateCartUI();
+      alert('Order placed successfully!\nOrder ID: ' + order.id + '\nWe will contact you soon for confirmation.');
+      closeCartPanel();
+    }
+
+    // --- contact form handling ---
+    document.getElementById('contactForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const message = document.getElementById('message').value.trim();
+      if(!name || !phone){ alert('Name and phone required.'); return; }
+
+      const msg = {name, phone, message, time: new Date().toISOString()};
+      // In real site: send to server. Here we save to localStorage as demo.
+      const saved = JSON.parse(localStorage.getItem('sidhu_messages') || '[]');
+      saved.push(msg);
+      localStorage.setItem('sidhu_messages', JSON.stringify(saved));
+
+      alert('Thanks! Message received. We will contact you.');
+      document.getElementById('contactForm').reset();
+    });
+
+    // --- panel toggles ---
+    const cartPanelEl = document.getElementById('cartPanel');
+    function openCartPanel(){ cartPanelEl.classList.add('show'); cartPanelEl.setAttribute('aria-hidden','false'); }
+    function closeCartPanel(){ cartPanelEl.classList.remove('show'); cartPanelEl.setAttribute('aria-hidden','true'); }
+
+    document.getElementById('cartToggle').addEventListener('click', ()=>{
+      if(cartPanelEl.classList.contains('show')) closeCartPanel(); else { updateCartUI(); openCartPanel(); }
+    });
+    document.getElementById('closeCart').addEventListener('click', closeCartPanel);
+
+    document.getElementById('checkoutBtn').addEventListener('click', checkoutCOD);
+    document.getElementById('contactBtn').addEventListener('click', ()=>{ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}) });
+
+    // init
+    renderProducts();
+    updateCartUI();
+
+    // small helper: allow clearing saved data (dev). Press "C" + "L" keys together to clear demo storage
+    document.addEventListener('keydown', e=>{
+      if(e.key.toLowerCase() === 'l' && e.ctrlKey){
+        if(confirm('Clear demo storage (cart, messages, last order)?')){
+          localStorage.removeItem('sidhu_cart_v1');
+          localStorage.removeItem('sidhu_messages');
+          localStorage.removeItem('sidhu_last_order');
+          cart = {};
+          saveCart();
+          updateCartUI();
+          alert('Cleared.');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
